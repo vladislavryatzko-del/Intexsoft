@@ -1,0 +1,13 @@
+F1 last(0)  -> ['a', 'b', 'c']  (ожидали [])
+F2 last(-1) -> ['b', 'c']  (ожидали ошибку)
+F3 add(text='') принято, len=1
+F3 add(text='   ') принято, len=1
+F3 add(text=None) принято, len=1
+F3 add(author='') принято, len = 1
+F3b после add(text=None) поиск по ВСЕЙ ленте падает -> AttributeError
+F4 сообщение изменяемо: после m.text='подделано' поиск находит -> ['подделано']
+F5 'straße' vs 'STRASSE' -> 0 совпадений (ожидали 1)
+F6 NFC/NFD: ищем composed в decomposed -> 0 совпадений (ожидали 1)
+F7 search('') -> 3 совпадений (ожидали ошибку)
+F8 search('  привет ') -> 0 совпадений (ожидали 1)
+F9 тип created_at -> float (float; часы в тесте не подменить)

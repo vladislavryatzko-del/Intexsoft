@@ -1,0 +1,86 @@
+name: CI/CD
+
+on:
+  push:                 # CI: каждый push в любую ветку
+  pull_request:         # CI: каждый Pull Request
+  workflow_dispatch:    # ручной запуск из вкладки Actions
+
+# Минимальные права по умолчанию; для деплоя расширяются в job "deploy"
+permissions:
+  contents: read
+
+# Не запускать устаревшие прогоны одной и той же ветки параллельно
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------- CI ----------------
+  test:
+    name: Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      # Падает (job краснеет) при любом упавшем тесте или покрытии ниже 90 %
+      - name: Run tests with coverage
+        run: >
+          pytest -v
+          --cov=topic_picker --cov-branch --cov-fail-under=90
+          --cov-report=term-missing --cov-report=xml
+          --junitxml=test-report.xml
+
+      - name: Upload test report and coverage
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-py${{ matrix.python-version }}
+          path: |
+            test-report.xml
+            coverage.xml
+
+  # ---------------- CD ----------------
+  # Только после успешных тестов и ТОЛЬКО для push в ветку main.
+  deploy:
+    name: Deploy site to GitHub Pages
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write       # публикация на Pages
+      id-token: write    # проверка источника деплоя
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build static showcase (public/)
+        run: python scripts/build_site.py --out public --seed 2026
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

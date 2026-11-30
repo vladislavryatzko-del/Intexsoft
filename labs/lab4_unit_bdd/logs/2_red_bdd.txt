@@ -1,0 +1,16 @@
+/home/claude/labs/lab4/tests/test_acl_bdd.py:73: AssertionError: assert None is ('\u0434\u0430' == '\u0434\u0430'
+E   AssertionError: assert None is ('\u0434\u0430' == '\u0434\u0430'
+     +  where None = can_read('alice', {}, 'zoe')
+      
+        да)
+/home/claude/labs/lab4/tests/test_acl_bdd.py:73: AssertionError: assert None is ('\u0434\u0430' == '\u0434\u0430'
+=========================== short test summary info ============================
+FAILED tests/test_acl_bdd.py::test_владелец_имеет_полный_доступ_без_записей_в_acl
+FAILED tests/test_acl_bdd.py::test_пользователь_только_с_ролью_read_может_читать_но_не_писать
+FAILED tests/test_acl_bdd.py::test_попытка_записи_без_прав_отклоняется - Asse...
+FAILED tests/test_acl_bdd.py::test_выдача_роли_write_меняет_результат_повторной_проверки
+FAILED tests/test_acl_bdd.py::test_выдача_неизвестной_роли_запрещена - assert...
+FAILED tests/test_acl_bdd.py::test_матрица_прав_по_ролям[read-\u0434\u0430-\u043d\u0435\u0442]
+FAILED tests/test_acl_bdd.py::test_матрица_прав_по_ролям[write-\u0434\u0430-\u0434\u0430]
+FAILED tests/test_acl_bdd.py::test_матрица_прав_по_ролям[admin-\u0434\u0430-\u0434\u0430]
+8 failed in 0.05s

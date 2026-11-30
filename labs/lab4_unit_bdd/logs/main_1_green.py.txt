@@ -1,0 +1,32 @@
+# main.py  (стадия GREEN: наивная реализация «лишь бы прошло»)
+def can_read(owner: str, acl: dict[str, set[str]], user: str) -> bool:
+    """Читать может owner или user из acl['read'] / acl['write'] / acl['admin']."""
+    if user == owner:
+        return True
+    if user in acl.get("read", set()):
+        return True
+    if user in acl.get("write", set()):
+        return True
+    if user in acl.get("admin", set()):
+        return True
+    return False
+
+
+def can_write(owner: str, acl: dict[str, set[str]], user: str) -> bool:
+    """Писать: owner, write или admin."""
+    if user == owner:
+        return True
+    if user in acl.get("write", set()):
+        return True
+    if user in acl.get("admin", set()):
+        return True
+    return False
+
+
+def grant(acl: dict[str, set[str]], role: str, user: str) -> None:
+    """role in {'read','write','admin'}; иначе ValueError."""
+    if role != "read" and role != "write" and role != "admin":
+        raise ValueError("unknown role")
+    if role not in acl:
+        acl[role] = set()
+    acl[role].add(user)
